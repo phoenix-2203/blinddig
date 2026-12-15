@@ -1,5 +1,6 @@
 import './style.css';
-import { createPublicClient, createWalletClient, custom, http, type Address, type Hex, type WalletClient } from 'viem';
+import { createPublicClient, createWalletClient, custom, http, parseEther, type Address, type Hex, type WalletClient } from 'viem';
+import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { sepolia as viemSepolia } from 'viem/chains';
 import { createFhevmClient, setFhevmRuntimeConfig } from '@fhevm/sdk/viem';
 import { sepolia as fhevmSepolia } from '@fhevm/sdk/chains';
@@ -77,7 +78,7 @@ async function getPermit() {
     startTimestamp: Math.floor(Date.now() / 1000) - 60,
     durationSeconds: 24 * 60 * 60,
     signerAddress: me!,
-    signer: wallet!,
+    signer: (wallet!.account as any)?.type === 'local' ? wallet!.account : wallet!,
     transportKeyPair,
   } as any);
   permit = { transportKeyPair, signedPermit };
@@ -89,7 +90,7 @@ async function userDecrypt(handles: Hex[]): Promise<unknown[]> {
   return vals.map((v: any) => v.value);
 }
 async function send(functionName: string, args: unknown[] = []) {
-  const hash = await wallet!.writeContract({ address: CONTRACT, abi, functionName, args, account: me!, chain: viemSepolia });
+  const hash = await wallet!.writeContract({ address: CONTRACT, abi, functionName, args, account: wallet!.account!, chain: viemSepolia });
   setStep('mine');
   const rcpt = await publicClient.waitForTransactionReceipt({ hash });
   if (rcpt.status !== 'success') throw new Error(`${functionName} reverted`);
@@ -151,8 +152,8 @@ function render() {
   $('start-card').classList.toggle('hidden', inRun);
   $('run-card').classList.toggle('hidden', !inRun);
   $('starter').classList.toggle('hidden', !me || claimed);
-  $<HTMLButtonElement>('start').disabled = busy || !me || !claimed;
-  $('start').textContent = !me ? 'Connect wallet to play' : `Enter the mine · ${STAKE} GOLD`;
+  $('start').textContent = !me ? 'Play now · no wallet needed' : `Enter the mine · ${STAKE} GOLD`;
+  $<HTMLButtonElement>('start').disabled = busy || (!!me && !claimed);
 
   tiles.forEach((t, i) => {
     if (t.classList.contains('drilling')) return;
@@ -249,10 +250,45 @@ async function connect() {
   me = addr;
   wallet = createWalletClient({ account: addr, chain: viemSepolia, transport: custom(eth) });
   $('connect').textContent = `${addr.slice(0, 6)}…${addr.slice(-4)}`;
+  guest = false;
+  $('guest').classList.add('hidden');
   log(`Connected ${addr.slice(0, 6)}…${addr.slice(-4)}`);
   setStep('idle', 'Choose your nerve and enter the mine.');
   await refreshBalance();
   await loadRun();
+}
+
+const GUEST_KEY = 'blinddig.guestKey';
+let guest = false;
+async function connectGuest() {
+  let key = localStorage.getItem(GUEST_KEY) as Hex | null;
+  if (!key) {
+    key = generatePrivateKey();
+    localStorage.setItem(GUEST_KEY, key);
+  }
+  const account = privateKeyToAccount(key);
+  me = account.address;
+  guest = true;
+  wallet = createWalletClient({ account, chain: viemSepolia, transport: http(RPC) });
+  $('connect').textContent = `Guest ${me.slice(0, 6)}…`;
+  $('guest').classList.add('hidden');
+  log(`Guest key ${me.slice(0, 6)}…${me.slice(-4)} (lives in this browser, testnet only)`);
+  const bal = await publicClient.getBalance({ address: me });
+  if (bal < parseEther('0.0002')) {
+    setStep('mine', 'Fetching free test gas for your guest key…');
+    const r = await fetch('/api/drip', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: me }) })
+      .then((x) => x.json())
+      .catch(() => ({ ok: false, reason: 'drip unreachable' }));
+    if (!r.ok) throw new Error(`Guest gas unavailable (${r.reason}). Connect a wallet instead.`);
+    if (r.hash) log('Free test gas sent', { tx: r.hash });
+    await retry(async () => {
+      if ((await publicClient.getBalance({ address: me! })) === 0n) throw new Error('waiting for gas');
+    }, 30, 2000);
+  }
+  setStep('idle', 'Guest ready. No wallet popups: every swing goes straight to Sepolia.');
+  await refreshBalance();
+  await loadRun();
+  if (!claimed) await claimStarter();
 }
 
 async function guarded(label: string, fn: () => Promise<void>) {
@@ -269,6 +305,7 @@ async function guarded(label: string, fn: () => Promise<void>) {
   } finally {
     busy = false;
     render();
+    void loadStats();
   }
 }
 
@@ -441,7 +478,58 @@ async function loadFame() {
   }
 }
 
+// ---------------------------------------------------------------- live stats (from contract events)
+const ev = (name: string) => (abi as any[]).find((x) => x.type === 'event' && x.name === name);
+async function loadStats() {
+  try {
+    const q = (name: string) => publicClient.getLogs({ address: CONTRACT, event: ev(name), fromBlock: DEPLOY_BLOCK, toBlock: 'latest' }) as Promise<any[]>;
+    const [started, dug, ended, bragged] = await Promise.all([q('RunStarted'), q('TilesDug'), q('RunEnded'), q('Bragged')]);
+    const tilesDug = dug.reduce((n, l) => n + (l.args.tiles?.length ?? 0), 0);
+    const players = new Set(started.map((l) => l.args.player)).size;
+    $('stats').innerHTML =
+      `<span><b>${started.length}</b> runs</span><span><b>${players}</b> miners</span><span><b>${tilesDug}</b> tiles dug in secret</span>` +
+      `<span><b>${ended.length}</b> fields unsealed & auditable</span><span><b>${bragged.length}</b> brags</span>`;
+  } catch {
+    /* stats are decorative */
+  }
+}
+
+async function auditRun() {
+  const out = $('audit-out');
+  try {
+    const id = BigInt(($<HTMLInputElement>('audit-id').value || '0').trim());
+    const r = await read('getRun', [id]);
+    if (r[3]) {
+      out.innerHTML = `Run #${id} is still open: its field is sealed. Nobody can read it yet.`;
+      return;
+    }
+    out.textContent = 'Publicly decrypting the field with a KMS proof…';
+    const fv: any = await retry(() => fhevm.decryptPublicValues({ encryptedValues: [r[6]] }), 8, 3000);
+    const bits = Number(fv[0].value);
+    const picked = Number(r[5]);
+    let gold = 0;
+    let boom = 0;
+    const cells = [...Array(TILES).keys()].map((t) => {
+      const dyn = (bits >> t) & 1;
+      const p = (picked >> t) & 1;
+      if (p && dyn) boom++;
+      if (p && !dyn) gold++;
+      return `<i class="${p ? (dyn ? 'pb' : 'pg') : dyn ? 'd' : ''}">${p ? (dyn ? '💥' : '💰') : dyn ? '🧨' : ''}</i>`;
+    });
+    out.innerHTML =
+      `<div class="mini">${cells.join('')}</div>` +
+      `<p>Run #${id} · ${RISK_NAMES[Number(r[1])]} · ${r[0].slice(0, 6)}…${r[0].slice(-4)}<br/>` +
+      `Dug ${gold + boom} tiles: ${gold} gold, ${boom} dynamite → ${boom ? 'busted, paid 0' : `paid ${fmtMult(multBps(Number(r[1]), Number(r[2])))} of stake`}.` +
+      `${r[4] ? ' Payout publicly bragged.' : ' Payout stays private.'}</p>`;
+  } catch (e: any) {
+    out.textContent = `Could not audit: ${e?.shortMessage ?? e?.message}`;
+  }
+}
+
 // ---------------------------------------------------------------- boot
+$('audit-go').onclick = () => void auditRun();
+void loadStats();
+setInterval(() => void loadStats(), 30000);
 document.querySelectorAll<HTMLButtonElement>('.risk').forEach((b) => {
   b.onclick = () => {
     risk = Number(b.dataset.risk);
@@ -450,8 +538,10 @@ document.querySelectorAll<HTMLButtonElement>('.risk').forEach((b) => {
   };
 });
 $('connect').onclick = () => void connect().catch((e) => log(e.message, { err: true }));
+$('guest').onclick = () => void connectGuest().catch((e) => (log(e.message, { err: true }), setStep('idle', e.message)));
+if (localStorage.getItem(GUEST_KEY)) void connectGuest().catch((e) => log(e.message, { err: true }));
 $('starter').onclick = () => void claimStarter();
-$('start').onclick = () => void (me ? startRun() : connect().catch((e) => log(e.message, { err: true })));
+$('start').onclick = () => void (me ? startRun() : connectGuest().catch((e) => log(e.message, { err: true })));
 $('swing').onclick = () => void swing();
 $('cashout').onclick = () => void cashOut();
 $('sound').onclick = () => {

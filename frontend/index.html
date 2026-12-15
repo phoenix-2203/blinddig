@@ -24,7 +24,8 @@
         <div class="purse" id="purse" title="Your confidential GOLD balance (ERC-7984). Only you can decrypt it.">
           <span class="coin">◉</span><b id="balance">🔒</b><small>GOLD</small>
         </div>
-        <button id="connect">Connect wallet</button>
+        <button id="guest" class="gold">Play as guest</button>
+        <button id="connect" class="ghost">Connect wallet</button>
       </div>
     </header>
 
@@ -34,6 +35,7 @@
           <div id="field" class="field" aria-label="5 by 5 encrypted mine field"></div>
           <div id="overlay" class="overlay"></div>
         </div>
+        <div class="stats" id="stats"><span>Reading the mine's history from Sepolia…</span></div>
         <div class="status">
           <div class="steps">
             <span data-step="sign">✍ Sign</span>
@@ -79,6 +81,12 @@
             <li><b>Private winnings.</b> You're paid in GOLD, an ERC-7984 confidential token. Your balance is ciphertext.</li>
             <li><b>Audit after.</b> When a run ends, the field is publicly decrypted with a KMS proof, and your browser checks every tile.</li>
           </ul>
+        </div>
+
+        <div class="card">
+          <h2>🔍 Audit any run</h2>
+          <div class="audit-form"><input id="audit-id" type="number" min="0" placeholder="Run #" value="1" /><button id="audit-go" class="ghost">Unseal &amp; check</button></div>
+          <div id="audit-out" class="audit-out">Every finished run's field is public. Pick a run and check it yourself.</div>
         </div>
 
         <div class="card">

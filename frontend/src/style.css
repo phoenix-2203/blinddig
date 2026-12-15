@@ -82,7 +82,8 @@ main { display: grid; grid-template-columns: minmax(380px, 590px) 380px; gap: 28
 
 .overlay { position: absolute; inset: 0; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(8, 5, 3, 0.74); backdrop-filter: blur(2px); text-align: center; padding: 24px; z-index: 5; }
 .overlay:empty { display: none; }
-.overlay.peek { background: rgba(8, 5, 3, 0.35); backdrop-filter: none; justify-content: flex-end; }
+.overlay.peek { top: auto; padding: 16px 20px 18px; gap: 6px; background: linear-gradient(180deg, rgba(8, 5, 3, 0) 0%, rgba(8, 5, 3, 0.92) 28%); backdrop-filter: none; border-radius: 0 0 18px 18px; }
+.overlay.peek h3 { font-size: 40px; } .overlay.peek .big-num { font-size: 30px; }
 .overlay h3 { margin: 0; font-family: Rye, serif; font-weight: 400; font-size: 54px; }
 .overlay h3.win { color: var(--gold); text-shadow: 0 0 30px rgba(255, 204, 51, 0.8); }
 .overlay h3.lose { color: var(--red); text-shadow: 0 0 30px rgba(255, 77, 61, 0.8); }
@@ -128,3 +129,11 @@ code { color: var(--gold); font-family: 'JetBrains Mono', monospace; font-size: 
 #log li.err { color: #ff8a7a; } #log a { color: var(--gold); }
 footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px; } footer a { color: var(--gold); }
 @media (max-width: 1050px) { main { grid-template-columns: 1fr; } header { flex-wrap: wrap; gap: 10px; } }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: 13px; color: var(--muted); }
+.stats b { color: var(--gold); font-variant-numeric: tabular-nums; }
+.audit-form { display: flex; gap: 8px; margin-bottom: 8px; }
+.audit-form input { flex: 1; background: #1a130d; border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 8px 10px; font: inherit; }
+.audit-out { font-size: 13px; color: #dccfba; } .audit-out p { margin: 8px 0 0; }
+.audit-out .mini { display: grid; grid-template-columns: repeat(5, 28px); gap: 3px; }
+.audit-out .mini i { width: 28px; height: 28px; border-radius: 5px; background: #3b2f25; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 15px; }
+.audit-out .mini i.d { background: #3a1410; } .audit-out .mini i.pg { background: var(--gold); } .audit-out .mini i.pb { background: var(--red); }
