@@ -12,7 +12,7 @@ Built on the Zama Protocol (FHEVM) for **Zama Developer Program Mainnet Season 5
 
 ## For judges (2 minutes)
 
-1. Open the app, connect a Sepolia wallet and click **Claim free 100 GOLD**. Your balance is minted encrypted, and only your browser can show it.
+1. Open the app and click **Play now · no wallet needed**. A guest key is created in your browser and gets free test gas from a small drip (`frontend/api/drip.ts`), so there are no wallet popups at all. It also claims your free 100 GOLD, minted as an encrypted balance only your browser can show. (Prefer MetaMask? **Connect wallet** works too.)
 2. Pick a nerve level, then **Enter the mine** (10 GOLD).
 3. Select up to 3 tiles and **Swing**. One transaction per swing, results decrypted privately.
 4. **Cash out**, or hit dynamite. Either way, the field is then unsealed and the app shows `✓ n/n of your private results match the public field`.
