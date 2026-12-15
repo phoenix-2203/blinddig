@@ -345,3 +345,12 @@ button.ghost { border-color: #6b4f2a; }
 .hero-title { display: block; text-transform: none; letter-spacing: .01em; color: #f3e9d8; font-size: 50px; }
 .hero-title::after, .hero-title::before { display: none; }
 @media (max-width: 700px) { .hero-title { font-size: 32px; } }
+
+.lb-note { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+.lb { width: 100%; border-collapse: collapse; font-size: 13px; }
+.lb th { font-family: Cinzel, serif; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #c9a24a; text-align: left; padding: 4px 6px; border-bottom: 1px solid #4a3a2b; }
+.lb td { padding: 6px; border-bottom: 1px dashed #2e241a; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.lb td b { color: var(--gold); font-weight: 500; } .lb tr:first-child td:first-child { color: var(--gold); }
+.lb tr.you td { background: rgba(255,204,51,.08); }
+.challenge { max-width: 1000px; margin: 12px auto 0; padding: 12px 18px; border-radius: 14px; border: 1px solid #c9a24a; background: linear-gradient(90deg, rgba(120,40,20,.5), rgba(60,40,10,.6)); text-align: center; font-size: 14px; box-shadow: 0 0 24px rgba(255,120,40,.25); }
+.challenge b { color: var(--gold); font-family: 'JetBrains Mono', monospace; font-weight: 500; }

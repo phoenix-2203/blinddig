@@ -90,6 +90,7 @@
 
     <div id="game">
     <div class="ticker"><div class="ticker-track" id="ticker">⛏ Reading the mine's live activity from Sepolia…</div></div>
+    <div class="challenge hidden" id="challenge"></div>
     <div class="game-nav"><a href="#" id="to-landing">← How it works</a><span id="me-stats"></span></div>
     <main id="play">
       <section class="stage">
@@ -155,8 +156,9 @@
         </div>
 
         <div class="card">
-          <h2>Hall of Fame <small>· opt-in brags</small></h2>
-          <ol id="fame"><li class="muted">No brags yet. Be the first.</li></ol>
+          <h2>Leaderboard <small>· opt-in</small></h2>
+          <p class="lb-note">Balances are encrypted, so nobody can rank them, including us. The board counts only the wins miners chose to reveal with <b>Brag</b>.</p>
+          <table class="lb"><thead><tr><th>#</th><th>Miner</th><th>Gold won</th><th>Wins</th><th>Best</th></tr></thead><tbody id="fame"><tr><td colspan="5" class="muted">No brags yet. Be the first.</td></tr></tbody></table>
         </div>
 
         <div class="card log-card">

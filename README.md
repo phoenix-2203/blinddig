@@ -16,7 +16,7 @@ Built on the Zama Protocol (FHEVM) for **Zama Developer Program Mainnet Season 5
 2. Pick a nerve level, then **Enter the mine** (10 GOLD).
 3. Select up to 3 tiles and **Swing**. One transaction per swing, results decrypted privately.
 4. **Cash out**, or hit dynamite. Either way, the field is then unsealed and the app shows `✓ n/n of your private results match the public field`.
-5. Optional: **Brag** publishes that single payout to the Hall of Fame. Nothing else becomes public.
+5. Optional: **Brag & challenge** publishes that one payout to the opt-in leaderboard and copies a challenge link (`/?vs=<runId>#play`). Whoever opens it is challenged to beat your multiplier. Balances stay encrypted, so the leaderboard only ranks wins that players chose to reveal.
 
 Or run the whole loop from a terminal against the live relayer and KMS: `PRIVATE_KEY=0x… node scripts/e2e-sepolia.mjs <contract> <risk 1-3> <safeTiles>`.
 

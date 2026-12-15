@@ -553,6 +553,10 @@ const cashOut = () =>
       if (wasAlive && bps >= 50_000) unlock('greedy');
       if (near) unlock('near');
       if (pg.streak >= 3) unlock('streak3');
+      if (rival && wasAlive && bps > rival.bps) {
+        toast('⚔', 'Challenge won', `${fmtMult(bps)} beats ${rival.who.slice(0, 6)}…'s ${fmtMult(rival.bps)}. Brag it to prove it`);
+        sfx.achievement();
+      }
       unlock('audit');
     }
     await refreshBalance(wasAlive);
@@ -561,7 +565,7 @@ const cashOut = () =>
       `${wasAlive ? `<h3 class="win">STRUCK GOLD</h3><div class="big-num">+${win.toFixed(2)} GOLD</div>` : `<h3 class="lose">BUSTED</h3>`}
        <p>${total} sticks of dynamite were sealed in this field.${near ? ` <b>${near}</b> sat right next to your gold.` : ''}</p>
        <p class="audit">✓ ${ok}/${r.results.size} of your private results match the public field (KMS proof)</p>
-       <div class="row"><button id="o-again" class="big gold">Dig again</button>${wasAlive ? '<button id="o-brag" class="ghost">Brag (make this win public)</button>' : ''}</div>`,
+       <div class="row"><button id="o-again" class="big gold">Dig again</button>${wasAlive ? '<button id="o-brag" class="ghost">Brag &amp; challenge a friend</button>' : ''}</div>`,
       true,
     );
     $('o-again').onclick = () => {
@@ -578,9 +582,18 @@ const doBrag = () =>
     if (!lastEnded) return;
     setStep('sign', 'Confirm: publicly reveal this one payout. Everything else stays private.');
     const { hash } = await send('brag', [lastEnded.id]);
-    log('Bragged to the Hall of Fame', { tx: hash });
-    setStep('idle', 'Your win is in the Hall of Fame.');
-    document.getElementById('o-brag')?.remove();
+    log('Bragged to the leaderboard', { tx: hash });
+    const link = challengeLink(lastEnded.id);
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      /* clipboard may be blocked */
+    }
+    setStep('idle', `On the leaderboard. Challenge link copied: ${link}`);
+    log(`Challenge a friend: <a href="${link}" target="_blank">${link}</a>`);
+    toast('⚔', 'Challenge link copied', 'Send it to a friend: they must beat your multiplier');
+    const bb = document.getElementById('o-brag');
+    if (bb) bb.outerHTML = `<button class="ghost" onclick="navigator.clipboard.writeText('${link}')">Copy challenge link</button>`;
     await loadFame();
   });
 
@@ -593,16 +606,49 @@ async function loadFame() {
     const handles = logs.map((l) => l.args.payoutHandle as Hex);
     const vals: any = await retry(() => fhevm.decryptPublicValues({ encryptedValues: handles }), 5, 3000);
     const runs = await Promise.all(logs.map((l) => read('getRun', [l.args.runId])));
-    const rows = logs
-      .map((l, i) => ({ who: l.args.player as string, gold: Number(vals[i].value) / 1e6, risk: Number(runs[i][1]), picks: Number(runs[i][2]) }))
-      .sort((a, b) => b.gold - a.gold)
-      .slice(0, 8);
+    const by = new Map<string, { who: string; gold: number; wins: number; best: number }>();
+    logs.forEach((l, i) => {
+      const who = (l.args.player as string).toLowerCase();
+      const gold = Number(vals[i].value) / 1e6;
+      const e = by.get(who) ?? { who: l.args.player, gold: 0, wins: 0, best: 0 };
+      e.gold += gold;
+      if (gold > 0) e.wins++;
+      if (gold > 0) e.best = Math.max(e.best, multBps(Number(runs[i][1]), Number(runs[i][2])));
+      by.set(who, e);
+    });
+    const rows = [...by.values()].sort((a, b) => b.gold - a.gold).slice(0, 10);
     $('fame').innerHTML = rows
-      .map((r) => `<li><b>${r.gold.toFixed(2)} GOLD</b> · ${r.who.slice(0, 6)}…${r.who.slice(-4)} · ${RISK_NAMES[r.risk]}, ${r.picks} tiles</li>`)
+      .map(
+        (r, i) =>
+          `<tr class="${me && r.who.toLowerCase() === me.toLowerCase() ? 'you' : ''}"><td>${i + 1}</td><td>${r.who.slice(0, 6)}…${r.who.slice(-4)}</td><td><b>${r.gold.toFixed(2)}</b></td><td>${r.wins}</td><td>${r.best ? fmtMult(r.best) : '–'}</td></tr>`,
+      )
       .join('');
   } catch (e: any) {
-    log(`Hall of Fame: ${e?.shortMessage ?? e?.message}`, { err: true });
+    log(`Leaderboard: ${e?.shortMessage ?? e?.message}`, { err: true });
   }
+}
+
+// ---------------------------------------------------------------- async PvP: challenge links
+let rival: { who: string; bps: number; risk: number; gold: number } | undefined;
+async function loadChallenge() {
+  const vs = params.get('vs');
+  if (!vs) return;
+  try {
+    const r = await read('getRun', [BigInt(vs)]);
+    if (r[3] || !r[4]) return; // must be finished and bragged (public)
+    const pv: any = await retry(() => fhevm.decryptPublicValues({ encryptedValues: [r[8]] }), 5, 3000);
+    const gold = Number(pv[0].value) / 1e6;
+    rival = { who: r[0], bps: gold > 0 ? multBps(Number(r[1]), Number(r[2])) : 0, risk: Number(r[1]), gold };
+    const el = $('challenge');
+    el.innerHTML = `⚔ <b>${r[0].slice(0, 6)}…${r[0].slice(-4)}</b> challenges you: beat <b>${fmtMult(rival.bps)}</b> (${gold.toFixed(2)} GOLD) as ${RISK_NAMES[rival.risk]}. Their win is public. Yours stays private unless you brag.`;
+    el.classList.remove('hidden');
+    location.hash = '#play';
+  } catch {
+    /* bad link: ignore */
+  }
+}
+function challengeLink(runId: bigint) {
+  return `${location.origin}/?vs=${runId}#play`;
 }
 
 // ---------------------------------------------------------------- live stats (from contract events)
@@ -618,7 +664,7 @@ async function loadStats() {
       ...started.map((l) => ({ b: l.blockNumber, i: l.logIndex, t: `⛏ <b>${short(l.args.player)}</b> entered the mine as ${RISK_NAMES[Number(l.args.risk)]}` })),
       ...dug.map((l) => ({ b: l.blockNumber, i: l.logIndex, t: `🪨 <b>${short(l.args.player)}</b> swung at ${l.args.tiles.length} tile${l.args.tiles.length > 1 ? 's' : ''}. Result: 🔒 private` })),
       ...ended.map((l) => ({ b: l.blockNumber, i: l.logIndex, t: `🔓 <b>${short(l.args.player)}</b> left after ${l.args.picks} tile${Number(l.args.picks) === 1 ? "" : "s"}. Field unsealed for audit, winnings 🔒 private` })),
-      ...bragged.map((l) => ({ b: l.blockNumber, i: l.logIndex, t: `🏆 <b>${short(l.args.player)}</b> bragged a win to the Hall of Fame` })),
+      ...bragged.map((l) => ({ b: l.blockNumber, i: l.logIndex, t: `🏆 <b>${short(l.args.player)}</b> bragged a win to the leaderboard` })),
     ]
       .sort((a, b) => Number(b.b - a.b) || b.i - a.i)
       .slice(0, 14);
@@ -723,4 +769,5 @@ link.href = `https://sepolia.etherscan.io/address/${CONTRACT}`;
 link.textContent = `${CONTRACT.slice(0, 8)}…`;
 void fhevmReady.then(() => log('FHE client ready (Zama relayer, Sepolia)'));
 void loadFame();
+void loadChallenge();
 render();
