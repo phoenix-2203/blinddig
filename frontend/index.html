@@ -29,7 +29,58 @@
       </div>
     </header>
 
-    <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="kicker">Zama FHEVM · Sepolia · Confidential Gaming</p>
+        <h2 class="hero-title">Strike gold.<br/>Dodge the dynamite<br/><span>nobody can see.</span></h2>
+        <p class="hero-sub">A push-your-luck mine where the field is encrypted on-chain before your first swing. Not you, not the house, not the developer knows where the dynamite is. Every safe tile raises your multiplier. Cash out, or dig deeper?</p>
+        <div class="hero-cta">
+          <button id="hero-play" class="big gold">⛏ Play now · no wallet needed</button>
+          <a class="ghost-link" href="#fair">How it's fair →</a>
+        </div>
+        <div class="proof" id="hero-stats"><span>Reading the mine's history from Sepolia…</span></div>
+      </div>
+      <svg class="hero-art" viewBox="0 0 520 430" role="img" aria-label="A mine entrance with a cart of gold and a bundle of dynamite">
+        <defs>
+          <radialGradient id="tunnel" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#000"/><stop offset=".7" stop-color="#140d08"/><stop offset="1" stop-color="#3a2a1d"/></radialGradient>
+          <radialGradient id="lamp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset=".35" stop-color="#ffab3d" stop-opacity=".35"/><stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient>
+          <linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#6b4526"/><stop offset=".5" stop-color="#8a5a32"/><stop offset="1" stop-color="#5a391f"/></linearGradient>
+          <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3a2c"/><stop offset="1" stop-color="#1c140e"/></linearGradient>
+          <radialGradient id="nug" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff6c2"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#b87400"/></radialGradient>
+        </defs>
+        <path d="M0 430 L0 150 Q60 60 150 70 Q200 20 280 40 Q380 10 440 70 Q520 110 520 170 L520 430 Z" fill="url(#rock)"/>
+        <g opacity=".35" stroke="#000" stroke-width="2" fill="none"><path d="M40 160 l30 20 l-10 30"/><path d="M470 150 l-25 30 l15 25"/><path d="M90 260 l20 -15"/><path d="M430 280 l-18 -20"/></g>
+        <path d="M150 380 L150 190 Q150 120 260 120 Q370 120 370 190 L370 380 Z" fill="url(#tunnel)"/>
+        <g class="lamp-glow"><circle cx="260" cy="180" r="120" fill="url(#lamp)"/></g>
+        <rect x="128" y="150" width="30" height="240" rx="4" fill="url(#wood)"/>
+        <rect x="362" y="150" width="30" height="240" rx="4" fill="url(#wood)"/>
+        <rect x="110" y="128" width="300" height="34" rx="5" fill="url(#wood)"/>
+        <g stroke="#3d2614" stroke-width="2" opacity=".6"><path d="M140 170 v200 M150 180 v170 M374 170 v200 M384 190 v150 M130 140 h270 M150 150 h230"/></g>
+        <rect x="205" y="133" width="110" height="24" rx="3" fill="#2a1a0e"/>
+        <text x="260" y="150" text-anchor="middle" font-family="Rye, serif" font-size="15" fill="#ffcc33">BLIND DIG</text>
+        <line x1="260" y1="162" x2="260" y2="186" stroke="#2a1a0e" stroke-width="2"/>
+        <g class="lamp-body"><rect x="250" y="186" width="20" height="26" rx="4" fill="#3d2614"/><rect x="253" y="190" width="14" height="18" rx="3" fill="#ffd27a"/></g>
+        <g stroke="#5c4a3a" stroke-width="5"><line x1="230" y1="380" x2="120" y2="430"/><line x1="290" y1="380" x2="400" y2="430"/></g>
+        <g stroke="#3d2614" stroke-width="7"><line x1="215" y1="388" x2="305" y2="388"/><line x1="190" y1="402" x2="330" y2="402"/><line x1="160" y1="418" x2="360" y2="418"/></g>
+        <g class="cart">
+          <path d="M60 330 L200 330 L188 392 L72 392 Z" fill="#4b5560" stroke="#22282e" stroke-width="4"/>
+          <path d="M66 352 L194 352" stroke="#22282e" stroke-width="3"/>
+          <circle cx="95" cy="398" r="14" fill="#22282e"/><circle cx="95" cy="398" r="5" fill="#8a96a3"/>
+          <circle cx="168" cy="398" r="14" fill="#22282e"/><circle cx="168" cy="398" r="5" fill="#8a96a3"/>
+          <g fill="url(#nug)"><circle cx="85" cy="326" r="16"/><circle cx="115" cy="318" r="19"/><circle cx="148" cy="322" r="17"/><circle cx="176" cy="328" r="13"/><circle cx="130" cy="302" r="14"/><circle cx="100" cy="304" r="11"/></g>
+          <g class="twinkle" fill="#fff"><path d="M118 292 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/><path d="M168 306 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>
+        </g>
+        <g class="dyn" transform="translate(395 330) rotate(-12)">
+          <rect x="0" y="10" width="18" height="62" rx="5" fill="#c8241a"/><rect x="20" y="6" width="18" height="66" rx="5" fill="#e0331f"/><rect x="40" y="12" width="18" height="60" rx="5" fill="#b81f15"/>
+          <rect x="-2" y="40" width="62" height="10" fill="#2a1a0e"/>
+          <path d="M29 6 C 32 -14, 50 -12, 54 -28" stroke="#2a1a0e" stroke-width="3" fill="none"/>
+          <g class="spark"><circle cx="54" cy="-30" r="7" fill="#ffd27a"/><circle cx="54" cy="-30" r="3" fill="#fff"/></g>
+          <text x="29" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#ffcc33">🔒 sealed</text>
+        </g>
+      </svg>
+    </section>
+
+    <main id="play">
       <section class="stage">
         <div class="mine" id="mine">
           <div id="field" class="field" aria-label="5 by 5 encrypted mine field"></div>
@@ -100,6 +151,43 @@
         </div>
       </aside>
     </main>
+
+
+    <section class="info" id="fair">
+      <h2>How a run works</h2>
+      <div class="steps3">
+        <div><b>1 · Seal</b><p>You pay 10 GOLD. The contract draws your 25-tile field with <code>FHE.randEuint32</code>. It's encrypted from the first block, and nobody can read it.</p></div>
+        <div><b>2 · Swing</b><p>Pick up to 3 tiles per swing. The contract checks each tile under encryption, and only your browser can decrypt the result.</p></div>
+        <div><b>3 · Cash out or bust</b><p>Cash out at any multiplier and get paid in confidential GOLD. When the run ends, the field is unsealed with a KMS proof and audited.</p></div>
+      </div>
+
+      <h2>Who sees what</h2>
+      <table>
+        <thead><tr><th></th><th>You</th><th>Other players</th><th>House / developer</th><th>After the run</th></tr></thead>
+        <tbody>
+          <tr><td>Where the dynamite is</td><td>❌</td><td>❌</td><td>❌</td><td>✅ everyone (KMS proof)</td></tr>
+          <tr><td>What your tiles hid</td><td>✅</td><td>❌</td><td>❌</td><td>✅ everyone</td></tr>
+          <tr><td>Which tiles you dug</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+          <tr><td>Your GOLD balance</td><td>✅</td><td>❌</td><td>❌</td><td>❌ (unless you brag one win)</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Why this can't exist without FHE</h2>
+      <p>On a normal chain, the board would sit in public storage and anyone could read it. Off-chain "provably fair" casinos keep the board on a server: the house knows every mine while you play, and only proves afterwards that it didn't change it. Gold Rush has no server. The board is generated and checked under fully homomorphic encryption, so <b>during play nobody knows it</b>, and after play <b>everybody can verify it</b>.</p>
+
+      <h2>Under the hood</h2>
+      <ul class="hood">
+        <li><code>startRun(risk)</code>: burns the stake under encryption, then ANDs 1, 2 or 3 random <code>euint32</code> masks for a 1-in-2, 4 or 8 dynamite chance per tile</li>
+        <li><code>dig(tiles[])</code>: <code>safe = (field &amp; 1&lt;&lt;t) == 0</code>, ACL'd to you, folded into an encrypted <code>alive</code> flag</li>
+        <li><code>cashOut()</code>: <code>FHE.select(alive, stake×multiplier, 0)</code> minted as ERC-7984 GOLD, then <code>makePubliclyDecryptable(field)</code></li>
+        <li><code>brag(runId)</code>: opt-in public disclosure of one payout. 97% RTP at every depth. 9 tests. <a href="https://github.com/phoenix-2203/blinddig" target="_blank" rel="noreferrer">Source</a></li>
+      </ul>
+
+      <h2>Honest limits</h2>
+      <p class="muted-p">Testnet play money (GOLD is minted, so there's no house bankroll). Tile positions and timing are public. Each tile is an independent draw, so the dynamite count varies. Each swing waits for a Sepolia block plus a decryption (~15–25 s). Not audited.</p>
+
+      <div class="final-cta"><h2>Ready to dig?</h2><button id="final-play" class="big gold">⛏ Enter the mine</button></div>
+    </section>
 
     <footer>
       Zama Protocol (FHEVM) · Sepolia testnet · play money, no real value · <a id="contract-link" target="_blank" rel="noreferrer">contract</a> ·

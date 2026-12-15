@@ -486,6 +486,8 @@ async function loadStats() {
     const [started, dug, ended, bragged] = await Promise.all([q('RunStarted'), q('TilesDug'), q('RunEnded'), q('Bragged')]);
     const tilesDug = dug.reduce((n, l) => n + (l.args.tiles?.length ?? 0), 0);
     const players = new Set(started.map((l) => l.args.player)).size;
+    $('hero-stats').innerHTML =
+      `<span><b>${started.length}</b>runs</span><span><b>${tilesDug}</b>tiles dug in secret</span><span><b>${ended.length}</b>fields unsealed &amp; audited</span><span><b>${players}</b>miners</span>`;
     $('stats').innerHTML =
       `<span><b>${started.length}</b> runs</span><span><b>${players}</b> miners</span><span><b>${tilesDug}</b> tiles dug in secret</span>` +
       `<span><b>${ended.length}</b> fields unsealed & auditable</span><span><b>${bragged.length}</b> brags</span>`;
@@ -528,6 +530,13 @@ async function auditRun() {
 
 // ---------------------------------------------------------------- boot
 $('audit-go').onclick = () => void auditRun();
+const playNow = () => {
+  $('play').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!me) void connectGuest().catch((e) => (log(e.message, { err: true }), setStep('idle', e.message)));
+};
+$('hero-play').onclick = playNow;
+$('final-play').onclick = playNow;
+$('sound').textContent = sfx.isMuted() ? '🔇' : '🔊';
 void loadStats();
 setInterval(() => void loadStats(), 30000);
 document.querySelectorAll<HTMLButtonElement>('.risk').forEach((b) => {
