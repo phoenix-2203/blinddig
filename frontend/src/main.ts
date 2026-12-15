@@ -90,6 +90,7 @@ async function userDecrypt(handles: Hex[]): Promise<unknown[]> {
   return vals.map((v: any) => v.value);
 }
 async function send(functionName: string, args: unknown[] = []) {
+  await ensureGas();
   const hash = await wallet!.writeContract({ address: CONTRACT, abi, functionName, args, account: wallet!.account!, chain: viemSepolia });
   setStep('mine');
   const rcpt = await publicClient.waitForTransactionReceipt({ hash });
@@ -260,6 +261,21 @@ async function connect() {
 
 const GUEST_KEY = 'blinddig.guestKey';
 let guest = false;
+async function ensureGas() {
+  if (!guest || !me) return;
+  const bal = await publicClient.getBalance({ address: me });
+  if (bal >= parseEther('0.0002')) return;
+  setStep('mine', 'Fetching free test gas for your guest key…');
+  const r = await fetch('/api/drip', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: me }) })
+    .then((x) => x.json())
+    .catch(() => ({ ok: false, reason: 'drip unreachable' }));
+  if (!r.ok) throw new Error(`Guest gas unavailable (${r.reason}). Use Connect wallet instead.`);
+  if (r.hash) log('Free test gas sent', { tx: r.hash });
+  await retry(async () => {
+    if ((await publicClient.getBalance({ address: me! })) === 0n) throw new Error('waiting for gas');
+  }, 30, 2000);
+}
+
 async function connectGuest() {
   let key = localStorage.getItem(GUEST_KEY) as Hex | null;
   if (!key) {
@@ -273,18 +289,7 @@ async function connectGuest() {
   $('connect').textContent = `Guest ${me.slice(0, 6)}…`;
   $('guest').classList.add('hidden');
   log(`Guest key ${me.slice(0, 6)}…${me.slice(-4)} (lives in this browser, testnet only)`);
-  const bal = await publicClient.getBalance({ address: me });
-  if (bal < parseEther('0.0002')) {
-    setStep('mine', 'Fetching free test gas for your guest key…');
-    const r = await fetch('/api/drip', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address: me }) })
-      .then((x) => x.json())
-      .catch(() => ({ ok: false, reason: 'drip unreachable' }));
-    if (!r.ok) throw new Error(`Guest gas unavailable (${r.reason}). Connect a wallet instead.`);
-    if (r.hash) log('Free test gas sent', { tx: r.hash });
-    await retry(async () => {
-      if ((await publicClient.getBalance({ address: me! })) === 0n) throw new Error('waiting for gas');
-    }, 30, 2000);
-  }
+  await ensureGas();
   setStep('idle', 'Guest ready. No wallet popups: every swing goes straight to Sepolia.');
   await refreshBalance();
   await loadRun();
