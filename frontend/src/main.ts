@@ -168,6 +168,28 @@ function renderMe() {
   $('me-stats').innerHTML = `Runs <b>${p.runs}</b> · Best <b>${p.best ? fmtMult(p.best) : '–'}</b> · Streak <b>${p.streak}</b> · Achievements <b>${p.ach.length}/${Object.keys(ACH).length}</b>`;
 }
 
+// ---------------------------------------------------------------- win presentation (tiered, like slot studios do it)
+function countUp(el: HTMLElement, to: number, ms: number, prefix = '+', suffix = ' GOLD') {
+  const t0 = performance.now();
+  const step = (t: number) => {
+    const k = Math.min(1, (t - t0) / ms);
+    const e = 1 - Math.pow(1 - k, 3);
+    el.textContent = `${prefix}${(to * e).toFixed(2)}${suffix}`;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function celebrate(bps: number, win: number) {
+  const tier = bps >= 50_000 ? 'MEGA WIN' : bps >= 20_000 ? 'BIG WIN' : bps > 10_000 ? 'NICE STRIKE' : 'SAFE EXIT';
+  const c = $('celebrate');
+  c.innerHTML = `<div class="tier ${bps >= 50_000 ? 'mega' : ''}">${tier}</div><div class="amount">+0.00 GOLD</div>`;
+  c.classList.remove('on');
+  void c.offsetWidth;
+  c.classList.add('on');
+  countUp(c.querySelector('.amount') as HTMLElement, win, 1600);
+  if (bps >= 20_000) fx.rain(bps >= 50_000 ? 320 : 180);
+}
+
 // ---------------------------------------------------------------- views
 function showView() {
   const game = location.hash === '#play';
@@ -223,10 +245,12 @@ function render() {
     t.disabled = busy || !inRun || r !== undefined || !alive();
   });
 
+  if (!run || !run.open) $('depth').textContent = 'The sealed mine';
   if (run) {
     const picks = run.picks;
     const bps = multBps(run.risk, picks);
     $('mult').textContent = alive() ? fmtMult(bps) : '×0.00';
+    $('depth').textContent = alive() ? `${RISK_NAMES[run.risk]} · Depth ${picks}` : 'Busted';
     $('next').textContent = alive() ? `next tile ${fmtMult(multBps(run.risk, picks + 1))}` : 'busted';
     const ladder = $('ladder');
     ladder.innerHTML = '';
@@ -482,7 +506,7 @@ const cashOut = () =>
     r.open = false;
     if (wasAlive) {
       sfx.cashout();
-      fx.rain();
+      celebrate(multBps(r.risk, r.picks), win);
     }
     setStep('decrypt', 'Unsealing the field with a KMS-signed public decryption…');
     const rr = await read('getRun', [r.id]);
@@ -650,6 +674,14 @@ $('to-landing').onclick = (e) => {
 };
 showView();
 // Lantern: the light follows your cursor over the dark mine.
+fx.ambientMotes();
+// Parallax: the cave walls drift against the cursor.
+addEventListener('pointermove', (e) => {
+  const dx = (e.clientX / innerWidth - 0.5) * 2;
+  const dy = (e.clientY / innerHeight - 0.5) * 2;
+  (document.querySelector('.cave.back') as HTMLElement).style.transform = `translate(${dx * -8}px, ${dy * -6}px)`;
+  (document.querySelector('.cave.front') as HTMLElement).style.transform = `translate(${dx * -22}px, ${dy * -12}px)`;
+});
 const mineEl = $('mine');
 mineEl.addEventListener('pointermove', (e) => {
   const r = mineEl.getBoundingClientRect();

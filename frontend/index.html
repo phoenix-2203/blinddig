@@ -11,7 +11,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <div class="scene" aria-hidden="true">
+      <div class="rays"></div>
+      <svg class="cave back" viewBox="0 0 1440 900" preserveAspectRatio="none"><path d="M0 0 H1440 V160 Q1300 230 1180 170 Q1050 120 930 210 Q800 290 690 190 Q560 90 430 200 Q300 300 170 190 Q80 120 0 200 Z" fill="#1d140d"/><path d="M0 900 V700 Q140 640 260 700 Q400 770 540 690 Q700 600 860 700 Q1010 790 1160 690 Q1300 610 1440 680 V900 Z" fill="#160f0a"/></svg>
+      <svg class="cave front" viewBox="0 0 1440 900" preserveAspectRatio="none"><path d="M0 0 V900 H90 Q150 700 110 520 Q70 330 140 170 Q190 60 160 0 Z" fill="#0e0906"/><path d="M1440 0 V900 H1350 Q1290 720 1330 540 Q1370 340 1300 180 Q1250 70 1290 0 Z" fill="#0e0906"/><g fill="#ffcc33" opacity=".55"><circle cx="118" cy="420" r="3"/><circle cx="1320" cy="300" r="2.5"/><circle cx="96" cy="700" r="2"/><circle cx="1342" cy="610" r="3"/></g></svg>
+    </div>
     <canvas id="fx"></canvas>
+    <div id="celebrate" class="celebrate"></div>
     <div id="toasts"></div>
     <div id="flash"></div>
 
@@ -90,9 +96,11 @@
     <div class="game-nav"><a href="#" id="to-landing">← How it works</a><span id="me-stats"></span></div>
     <main id="play">
       <section class="stage">
+        <div class="frame"><div class="plaque"><span id="depth">Depth 0</span></div><i class="bolt b1"></i><i class="bolt b2"></i><i class="bolt b3"></i><i class="bolt b4"></i>
         <div class="mine" id="mine">
           <div id="field" class="field" aria-label="5 by 5 encrypted mine field"></div>
           <div id="overlay" class="overlay"></div>
+        </div>
         </div>
         <div class="stats" id="stats"><span>Reading the mine's history from Sepolia…</span></div>
         <div class="status">
