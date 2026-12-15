@@ -48,7 +48,10 @@ const out = () => (ac(), input!);
 export const setMuted = (m: boolean) => {
   muted = m;
   localStorage.setItem('blinddig.muted', m ? '1' : '0');
-  if (m) stopLoop();
+  if (m) {
+    stopLoop();
+    stopAmbience();
+  }
 };
 export const isMuted = () => muted;
 
@@ -146,4 +149,48 @@ export function cashout() {
   if (muted) return;
   [0, 2, 4, 7, 9, 12, 16, 19, 24].forEach((s, i) => tone(587.33 * Math.pow(2, s / 12), i * 0.06, 0.4, 'triangle', 0.14));
   for (let i = 0; i < 10; i++) tone(2000 + Math.random() * 2500, 0.5 + i * 0.05, 0.12, 'sine', 0.05);
+}
+
+let ambient: { stop: () => void } | undefined;
+/** Low cave ambience: dark filtered wind plus the odd water drip echoing down the shaft. */
+export function startAmbience() {
+  if (muted || ambient) return;
+  const a = ac();
+  void a.resume();
+  const n = noise(4);
+  n.loop = true;
+  const f = a.createBiquadFilter();
+  f.type = 'lowpass';
+  f.frequency.value = 260;
+  const g = a.createGain();
+  g.gain.value = 0.05;
+  const lfo = a.createOscillator();
+  const lg = a.createGain();
+  lfo.frequency.value = 0.07;
+  lg.gain.value = 0.025;
+  lfo.connect(lg).connect(g.gain);
+  n.connect(f).connect(g).connect(out());
+  n.start();
+  lfo.start();
+  let t: number | undefined;
+  const drip = () => {
+    if (!muted) tone(1400 + Math.random() * 900, 0, 0.12, 'sine', 0.05, 500);
+    t = window.setTimeout(drip, 2200 + Math.random() * 4500);
+  };
+  drip();
+  ambient = {
+    stop: () => {
+      n.stop();
+      lfo.stop();
+      if (t) clearTimeout(t);
+      ambient = undefined;
+    },
+  };
+}
+export function stopAmbience() {
+  ambient?.stop();
+}
+export function achievement() {
+  if (muted) return;
+  [0, 7, 12, 16, 19].forEach((s, i) => tone(587.33 * Math.pow(2, s / 12), i * 0.09, 0.6, 'triangle', 0.12));
 }
