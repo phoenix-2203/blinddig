@@ -1,0 +1,19 @@
+[   0s] Round 1n fee 0.0001
+[  30s] dig ok · gas 2175770 · https://sepolia.etherscan.io/tx/0x8bf89ae02fc9832b94f4a121551fcdf74fa7b109bc11d47b6f3bbe0a803df389
+[  33s] dig #1 at (5,5) -> COLD · 195 candidates left
+[  54s] dig ok · gas 2175762 · https://sepolia.etherscan.io/tx/0xe3418199fb5505d7b844a17302cffa0854b8b66347f077df0fbd42007ae74aa8
+[  61s] dig #2 at (10,11) -> WARM · 47 candidates left
+[  91s] dig ok · gas 2175774 · https://sepolia.etherscan.io/tx/0xd7ec51d36aba7dfc6a4706e65a4bedc43f4b90441ffb76e6ec27117d60210121
+[  94s] dig #3 at (8,10) -> WARM · 18 candidates left
+[ 126s] dig ok · gas 2175762 · https://sepolia.etherscan.io/tx/0x405e3c542e95fd52ed765e1d2c110cd9d019631e10c8c5071839d26de5429e3c
+[ 129s] dig #4 at (7,11) -> WARM · 5 candidates left
+[ 150s] dig ok · gas 2175758 · https://sepolia.etherscan.io/tx/0x6773cc8561484b15aa96d841295dd91098ba56cf11da790ae649b308bea470a7
+[ 153s] dig #5 at (8,13) -> FOUND · 1 candidates left
+[ 154s] Pot 0.0006 ETH. Claiming dig 5n
+[ 162s] claim ok · gas 183308 · https://sepolia.etherscan.io/tx/0xbed957636c8072cd3ba4f33875330cb02025c7a488512c48eae536e51da2aec9
+[ 165s] KMS public decryption: hit = true
+[ 174s] finalize ok · gas 1417314 · https://sepolia.etherscan.io/tx/0x5df7463e40eb0a401b6a751d7897b9773bbcb2a8433ba9977e93faf731ad55c2
+[ 174s] RoundWon: round 1n prize 0.0006 winner 0x9E0876b27664395da0CeBF2c825A77abC4EE9664
+[ 177s] Treasure of round 1 publicly revealed at (8,13)
+[ 177s] Audit: 5/5 private hints match the revealed treasure
+[ 177s] New round: 2n · contract 0x595bd3feee211be3bad5a1b1f4928f34e41f3fc7

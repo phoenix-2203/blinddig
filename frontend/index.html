@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlindDig: a confidential treasure hunt</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛏️</text></svg>" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <h1>BlindDig</h1>
+        <p class="tag">A treasure is buried on a 16×16 grid. Nobody knows where. Not even us.</p>
+      </div>
+      <button id="connect">Connect wallet</button>
+    </header>
+
+    <main>
+      <section class="board-wrap">
+        <div id="board" aria-label="16 by 16 dig grid"></div>
+        <div id="radar" class="radar">Radar: connect a wallet and dig anywhere</div>
+        <div class="legend">
+          <span><i class="sw found"></i>FOUND</span>
+          <span><i class="sw hot"></i>HOT ≤2</span>
+          <span><i class="sw warm"></i>WARM ≤5</span>
+          <span><i class="sw cold"></i>COLD</span>
+          <span><i class="sw pending"></i>decrypting</span>
+        </div>
+      </section>
+
+      <aside>
+        <div class="card stats">
+          <div><label>Round</label><b id="round">–</b></div>
+          <div><label>Pot</label><b id="pot">–</b></div>
+          <div><label>Dig fee</label><b id="fee">–</b></div>
+          <div><label>Total digs</label><b id="digs">–</b></div>
+        </div>
+
+        <div class="card">
+          <h2>How it works</h2>
+          <ol>
+            <li>The contract buries the treasure with <code>FHE.randEuint8</code>. Only the contract can read it, under encryption.</li>
+            <li>You dig at <b>encrypted</b> coordinates. Rivals can't see where you dug.</li>
+            <li>The contract computes your hint under FHE. <b>Only you</b> can decrypt it.</li>
+            <li>Hit FOUND? Claim it. The KMS-signed public decryption is checked on-chain and the pot is yours.</li>
+            <li>When a round ends, its treasure is publicly decrypted so anyone can audit their hints.</li>
+          </ol>
+        </div>
+
+        <div class="card" id="claim-card" hidden>
+          <h2>💰 You found it!</h2>
+          <p>Claim publicly reveals only that <i>this</i> dig was a hit. Then the proof gets verified on-chain.</p>
+          <button id="claim">Claim the pot</button>
+        </div>
+
+        <div class="card">
+          <h2>What a spectator learns from your digs</h2>
+          <div class="spy">
+            <div>
+              <div class="mini" id="mini-public"></div>
+              <p><b class="bad">On a public chain</b><br/><span id="spy-public">Your hints are readable by anyone.</span></p>
+            </div>
+            <div>
+              <div class="mini" id="mini-fhe"></div>
+              <p><b class="ok">On BlindDig</b><br/><span id="spy-fhe">256 cells possible. Coordinates and hints are ciphertext.</span></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="audit-card">
+          <h2>Fairness audit</h2>
+          <div id="audit">Play a round. When it ends, its treasure is revealed here and your hints are checked against it.</div>
+        </div>
+
+        <div class="card log-card">
+          <h2>Activity</h2>
+          <ul id="log"></ul>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      Built on the Zama Protocol (FHEVM) · Sepolia testnet · <a id="contract-link" target="_blank" rel="noreferrer">contract</a>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

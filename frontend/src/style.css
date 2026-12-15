@@ -1,0 +1,65 @@
+:root {
+  --bg: #0f0d0a;
+  --panel: #1a1611;
+  --line: #3a3127;
+  --sand: #c9a66b;
+  --text: #efe6d6;
+  --muted: #9b8f7d;
+  --cold: #2f5d8a;
+  --warm: #d98b2b;
+  --hot: #d9432b;
+  --found: #ffd23f;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at top, #2a2118 0%, var(--bg) 60%); }
+header { display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; border-bottom: 1px solid var(--line); }
+h1 { margin: 0; font-size: 28px; letter-spacing: 0.04em; color: var(--sand); }
+h1::before { content: '⛏ '; }
+.tag { margin: 4px 0 0; color: var(--muted); }
+h2 { margin: 0 0 8px; font-size: 15px; color: var(--sand); }
+button { background: var(--sand); color: #1a1209; border: 0; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }
+button:disabled { opacity: 0.5; cursor: wait; }
+main { display: grid; grid-template-columns: minmax(360px, 640px) 360px; gap: 28px; padding: 28px 32px; justify-content: center; }
+#board { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; aspect-ratio: 1; padding: 10px; background: #2b2219; border: 1px solid var(--line); border-radius: 12px; }
+.cell { border-radius: 4px; background: #4a3c2c; border: 0; padding: 0; cursor: pointer; position: relative; transition: transform 0.08s, background 0.2s; font-size: 11px; color: #fff; font-weight: 800; }
+.cell:hover:not(:disabled) { transform: scale(1.15); background: #6b5640; z-index: 1; }
+.cell.cold { background: var(--cold); }
+.cell.warm { background: var(--warm); }
+.cell.hot { background: var(--hot); }
+.cell.found { background: var(--found); color: #000; box-shadow: 0 0 14px var(--found); }
+.cell.pending { background: repeating-linear-gradient(45deg, #6b5640, #6b5640 4px, #8a7252 4px, #8a7252 8px); animation: pulse 1s infinite; }
+.cell.treasure { outline: 3px solid var(--found); outline-offset: -3px; }
+@keyframes pulse { 50% { opacity: 0.55; } }
+.legend { display: flex; gap: 16px; margin-top: 12px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.sw.cold { background: var(--cold); } .sw.warm { background: var(--warm); } .sw.hot { background: var(--hot); } .sw.found { background: var(--found); }
+.sw.pending { background: #8a7252; }
+aside { display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.45; }
+.card ol { margin: 0; padding-left: 18px; color: #d8ccb8; }
+.card li { margin-bottom: 4px; }
+code { color: var(--sand); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stats label { display: block; color: var(--muted); font-size: 12px; }
+.stats b { font-size: 20px; }
+#claim-card { border-color: var(--found); }
+#log { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; font-family: ui-monospace, monospace; font-size: 12px; }
+#log li { padding: 3px 0; border-bottom: 1px dashed #2e271f; color: #cfc3ad; }
+#log li.err { color: #ff8a7a; }
+#log a { color: var(--sand); }
+.ok { color: #7fdc8a; } .bad { color: #ff8a7a; }
+footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px; }
+footer a { color: var(--sand); }
+@media (max-width: 1050px) { main { grid-template-columns: 1fr; } }
+.cell.ruled-out { background: #241d16; }
+.radar { margin-top: 12px; color: var(--sand); font-size: 14px; font-weight: 600; }
+.spy { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.spy p { margin: 6px 0 0; font-size: 12px; color: #d8ccb8; }
+.mini { display: grid; grid-template-columns: repeat(16, 1fr); gap: 1px; aspect-ratio: 1; background: #2b2219; padding: 3px; border-radius: 6px; }
+.mini i { background: #4a3c2c; border-radius: 1px; }
+.mini i.cold { background: var(--cold); } .mini i.warm { background: var(--warm); } .mini i.hot { background: var(--hot); } .mini i.found { background: var(--found); }
+.mini i.ruled-out { background: #1d1712; }
+.mini i.lock { background: #3a3127; }

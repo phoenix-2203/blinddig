@@ -1,0 +1,8 @@
+{
+  "name": "blinddig-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+  "dependencies": { "@fhevm/sdk": "^0.14.9", "viem": "^2.38.0" },
+  "devDependencies": { "vite": "^7.1.0", "typescript": "^5.9.0" }
+}
