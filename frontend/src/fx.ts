@@ -1,5 +1,5 @@
 // Canvas particle effects: dust while drilling, coin bursts, explosions, coin rain.
-type P = { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number; color: string; kind: 'coin' | 'spark' | 'dust' | 'smoke' };
+type P = { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number; color: string; kind: 'coin' | 'spark' | 'dust' | 'smoke' | 'mote' };
 
 const canvas = document.getElementById('fx') as HTMLCanvasElement;
 const g = canvas.getContext('2d')!;
@@ -21,9 +21,10 @@ function loop() {
     p.life++;
     p.x += p.vx;
     p.y += p.vy;
-    p.vy += p.kind === 'smoke' ? -0.02 : p.kind === 'dust' ? 0.05 : 0.32;
+    p.vy += p.kind === 'mote' ? 0 : p.kind === 'smoke' ? -0.02 : p.kind === 'dust' ? 0.05 : 0.32;
+    if (p.kind === 'mote') p.vx += Math.sin((p.life + p.x) / 40) * 0.01;
     p.vx *= 0.99;
-    const a = 1 - p.life / p.max;
+    const a = p.kind === 'mote' ? Math.sin((p.life / p.max) * Math.PI) * 0.9 : 1 - p.life / p.max;
     g.globalAlpha = Math.max(0, a);
     if (p.kind === 'coin') {
       const w = Math.abs(Math.cos(p.life * 0.25)) * p.size;
@@ -96,4 +97,13 @@ export function rain(n = 160) {
   for (let i = 0; i < n; i++)
     parts.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * 0.8, vx: (Math.random() - 0.5) * 2, vy: 2 + Math.random() * 4, life: 0, max: 160, size: 6 + Math.random() * 5, color: '', kind: 'coin' });
   kick();
+}
+
+/** Floating dust and ember motes drifting up through the lantern light, forever. */
+export function ambientMotes() {
+  setInterval(() => {
+    if (document.hidden || parts.length > 260) return;
+    parts.push({ x: Math.random() * innerWidth, y: innerHeight + 10, vx: (Math.random() - 0.5) * 0.4, vy: -0.4 - Math.random() * 0.8, life: 0, max: 380, size: 1 + Math.random() * 1.8, color: Math.random() < 0.25 ? 'rgba(255,190,80,.9)' : 'rgba(220,190,150,.45)', kind: 'mote' });
+    kick();
+  }, 140);
 }
