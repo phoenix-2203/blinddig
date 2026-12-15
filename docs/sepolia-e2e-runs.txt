@@ -1,0 +1,34 @@
+# Run 0 (Miner, busted) — resumed after RPC-lag fix; deploy/claim/start/dig txs listed in README
+[   3s] GOLD balance (decrypted privately): 90
+[   6s] Resuming run #0: 0:💥 6:💰 13:💥
+[  19s] cashOut() · gas 1320548 · https://sepolia.etherscan.io/tx/0x9a36f10c87b8180178662bc6a9a0a08b02fd450c696a57e0f375d4e809c59673
+[  19s] Cashed out after 3 tiles at 2.2992x · BOOM
+[  22s] Revealed field:
+        💥 · · 💥 💥
+        · · · 💥 ·
+        · · 💥 💥 💥
+        · · 💥 · 💥
+        · · · · 💥
+[  22s] Audit: 3/3 private tile results match the public field
+[  25s] GOLD balance (decrypted privately): 90
+[  30s] brag(0) · gas 181148 · https://sepolia.etherscan.io/tx/0x441edce382df36b2f2c2560eba79c59714d5960a3bc2aaa1dceb5f400c316c95
+[  33s] Bragged payout (now public): 0 GOLD
+
+# Run 1 (Prospector, cashed out)
+[   3s] GOLD balance (decrypted privately): 90
+[  12s] startRun(1) · gas 1731462 · https://sepolia.etherscan.io/tx/0xe97443137d471c31a260dc5a788f6f9715959c0a569eb840f7b215d35d816b2b
+[  12s] Run #1 as Prospector
+[  37s] dig(15,7,0) · gas 1530573 · https://sepolia.etherscan.io/tx/0x9a96229000797bd47652b7e2e270552fdf8dafc51bf2b238e91ba784cbea8215
+[  40s] dug 15:💰 7:💰 0:💰
+[  49s] cashOut() · gas 1320548 · https://sepolia.etherscan.io/tx/0xb32e2c77970321a726226468dbee1d2a75ca39bf786e6591bd7cb72d9179a42b
+[  49s] Cashed out after 3 tiles at 1.4477x · ALIVE
+[  52s] Revealed field:
+        · · 💥 · ·
+        💥 · · · ·
+        · 💥 · 💥 ·
+        · · · 💥 ·
+        · · 💥 💥 ·
+[  52s] Audit: 3/3 private tile results match the public field
+[  55s] GOLD balance (decrypted privately): 94.477
+[  60s] brag(1) · gas 181160 · https://sepolia.etherscan.io/tx/0xc4417209f666b5fbb8d2510a01e3fe7e5e2f16565b1ee0f39b328e47c2857370
+[  63s] Bragged payout (now public): 14.477 GOLD
