@@ -3,84 +3,99 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BlindDig: a confidential treasure hunt</title>
+    <title>BlindDig: Gold Rush · push your luck on an encrypted mine</title>
+    <meta name="description" content="Push-your-luck mining on Zama FHEVM. Nobody knows where the dynamite is, not even the house." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛏️</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <canvas id="fx"></canvas>
+    <div id="flash"></div>
+
     <header>
       <div class="brand">
-        <h1>BlindDig</h1>
-        <p class="tag">A treasure is buried on a 16×16 grid. Nobody knows where. Not even us.</p>
+        <h1>BlindDig <span>Gold Rush</span></h1>
+        <p class="tag">Nobody knows where the dynamite is. Not you. Not us. Not the house.</p>
       </div>
-      <button id="connect">Connect wallet</button>
+      <div class="hud">
+        <button id="sound" class="ghost" title="Sound on/off">🔊</button>
+        <div class="purse" id="purse" title="Your confidential GOLD balance (ERC-7984). Only you can decrypt it.">
+          <span class="coin">◉</span><b id="balance">🔒</b><small>GOLD</small>
+        </div>
+        <button id="connect">Connect wallet</button>
+      </div>
     </header>
 
     <main>
-      <section class="board-wrap">
-        <div id="board" aria-label="16 by 16 dig grid"></div>
-        <div id="radar" class="radar">Radar: connect a wallet and dig anywhere</div>
-        <div class="legend">
-          <span><i class="sw found"></i>FOUND</span>
-          <span><i class="sw hot"></i>HOT ≤2</span>
-          <span><i class="sw warm"></i>WARM ≤5</span>
-          <span><i class="sw cold"></i>COLD</span>
-          <span><i class="sw pending"></i>decrypting</span>
+      <section class="stage">
+        <div class="mine" id="mine">
+          <div id="field" class="field" aria-label="5 by 5 encrypted mine field"></div>
+          <div id="overlay" class="overlay"></div>
+        </div>
+        <div class="status">
+          <div class="steps">
+            <span data-step="sign">✍ Sign</span>
+            <span data-step="mine">⛓ Mining block</span>
+            <span data-step="decrypt">🔓 Private reveal</span>
+          </div>
+          <div class="bar"><i id="bar"></i></div>
+          <p id="status-text">Connect a wallet to enter the mine.</p>
         </div>
       </section>
 
       <aside>
-        <div class="card stats">
-          <div><label>Round</label><b id="round">–</b></div>
-          <div><label>Pot</label><b id="pot">–</b></div>
-          <div><label>Dig fee</label><b id="fee">–</b></div>
-          <div><label>Total digs</label><b id="digs">–</b></div>
-        </div>
-
-        <div class="card">
-          <h2>How it works</h2>
-          <ol>
-            <li>The contract buries the treasure with <code>FHE.randEuint8</code>. Only the contract can read it, under encryption.</li>
-            <li>You dig at <b>encrypted</b> coordinates. Rivals can't see where you dug.</li>
-            <li>The contract computes your hint under FHE. <b>Only you</b> can decrypt it.</li>
-            <li>Hit FOUND? Claim it. The KMS-signed public decryption is checked on-chain and the pot is yours.</li>
-            <li>When a round ends, its treasure is publicly decrypted so anyone can audit their hints.</li>
-          </ol>
-        </div>
-
-        <div class="card" id="claim-card" hidden>
-          <h2>💰 You found it!</h2>
-          <p>Claim publicly reveals only that <i>this</i> dig was a hit. Then the proof gets verified on-chain.</p>
-          <button id="claim">Claim the pot</button>
-        </div>
-
-        <div class="card">
-          <h2>What a spectator learns from your digs</h2>
-          <div class="spy">
-            <div>
-              <div class="mini" id="mini-public"></div>
-              <p><b class="bad">On a public chain</b><br/><span id="spy-public">Your hints are readable by anyone.</span></p>
-            </div>
-            <div>
-              <div class="mini" id="mini-fhe"></div>
-              <p><b class="ok">On BlindDig</b><br/><span id="spy-fhe">256 cells possible. Coordinates and hints are ciphertext.</span></p>
-            </div>
+        <div class="card" id="start-card">
+          <h2>Choose your nerve</h2>
+          <div class="risks">
+            <button class="risk" data-risk="1"><b>Prospector</b><small>1 in 8 tiles is dynamite</small><em>×1.11 / tile</em></button>
+            <button class="risk selected" data-risk="2"><b>Miner</b><small>1 in 4 tiles</small><em>×1.29 / tile</em></button>
+            <button class="risk" data-risk="3"><b>Daredevil</b><small>1 in 2 tiles</small><em>×1.94 / tile</em></button>
           </div>
+          <button id="starter" class="big gold hidden">Claim free 100 GOLD</button>
+          <button id="start" class="big">Enter the mine · 10 GOLD</button>
         </div>
 
-        <div class="card" id="audit-card">
-          <h2>Fairness audit</h2>
-          <div id="audit">Play a round. When it ends, its treasure is revealed here and your hints are checked against it.</div>
+        <div class="card run hidden" id="run-card">
+          <div class="mult">
+            <label>Multiplier</label>
+            <b id="mult">×1.00</b>
+            <small id="next"></small>
+          </div>
+          <div class="ladder" id="ladder"></div>
+          <div class="actions">
+            <button id="swing" class="big" disabled>⛏ Swing</button>
+            <button id="cashout" class="big gold" disabled>Cash out</button>
+          </div>
+          <p class="hint">Select up to 3 tiles per swing. More tiles per swing means fewer waits and more risk.</p>
+        </div>
+
+        <div class="card">
+          <h2>Why you can trust a mine you can't see</h2>
+          <ul class="why">
+            <li><b>Sealed field.</b> <code>FHE.randEuint32</code> draws your 25 tiles on-chain before your first swing. It stays encrypted, so nobody can read it, not even the deployer.</li>
+            <li><b>Private results.</b> Each tile's result is ACL'd to you alone. Spectators see that you swung, not what you found.</li>
+            <li><b>Private winnings.</b> You're paid in GOLD, an ERC-7984 confidential token. Your balance is ciphertext.</li>
+            <li><b>Audit after.</b> When a run ends, the field is publicly decrypted with a KMS proof, and your browser checks every tile.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>🏆 Hall of Fame <small>· opt-in brags</small></h2>
+          <ol id="fame"><li class="muted">No brags yet. Be the first.</li></ol>
         </div>
 
         <div class="card log-card">
-          <h2>Activity</h2>
+          <h2>Mine log</h2>
           <ul id="log"></ul>
         </div>
       </aside>
     </main>
 
     <footer>
-      Built on the Zama Protocol (FHEVM) · Sepolia testnet · <a id="contract-link" target="_blank" rel="noreferrer">contract</a>
+      Zama Protocol (FHEVM) · Sepolia testnet · play money, no real value · <a id="contract-link" target="_blank" rel="noreferrer">contract</a> ·
+      <a href="https://github.com/phoenix-2203/blinddig" target="_blank" rel="noreferrer">source</a>
     </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
