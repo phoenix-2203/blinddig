@@ -12,6 +12,7 @@
   </head>
   <body>
     <canvas id="fx"></canvas>
+    <div id="toasts"></div>
     <div id="flash"></div>
 
     <header>
@@ -29,6 +30,7 @@
       </div>
     </header>
 
+    <div id="landing">
     <section class="hero">
       <div class="hero-copy">
         <p class="kicker">Zama FHEVM · Sepolia · Confidential Gaming</p>
@@ -80,6 +82,12 @@
       </svg>
     </section>
 
+    <div class="cta-strip"><button id="mid-play" class="big gold">⛏ Enter the mine</button></div>
+    </div>
+
+    <div id="game">
+    <div class="ticker"><div class="ticker-track" id="ticker">⛏ Reading the mine's live activity from Sepolia…</div></div>
+    <div class="game-nav"><a href="#" id="to-landing">← How it works</a><span id="me-stats"></span></div>
     <main id="play">
       <section class="stage">
         <div class="mine" id="mine">
@@ -121,6 +129,7 @@
             <button id="swing" class="big" disabled>⛏ Swing</button>
             <button id="cashout" class="big gold" disabled>Cash out</button>
           </div>
+          <div class="odds" id="odds"></div>
           <p class="hint">Select up to 3 tiles per swing. More tiles per swing means fewer waits and more risk.</p>
         </div>
 
@@ -151,6 +160,7 @@
         </div>
       </aside>
     </main>
+    </div>
 
 
     <section class="info" id="fair">

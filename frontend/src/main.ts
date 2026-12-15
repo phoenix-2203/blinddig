@@ -117,6 +117,65 @@ function setStep(step: 'sign' | 'mine' | 'decrypt' | 'idle', text?: string) {
   if (text) $('status-text').textContent = text;
 }
 
+
+// ---------------------------------------------------------------- drawn icons
+const NUGGET = `<svg viewBox="0 0 64 64"><defs><radialGradient id="ng" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff7c9"/><stop offset=".45" stop-color="#ffcc33"/><stop offset="1" stop-color="#a86a00"/></radialGradient></defs><path d="M10 40 L18 20 L34 12 L50 20 L56 36 L46 52 L24 54 Z" fill="url(#ng)" stroke="#7a4b00" stroke-width="2"/><path d="M18 20 L28 30 L34 12 M28 30 L46 52 M28 30 L10 40" stroke="#c98a10" stroke-width="1.5" fill="none" opacity=".7"/><path d="M40 18 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" fill="#fff"/></svg>`;
+const DYNAMITE = `<svg viewBox="0 0 64 64"><g transform="rotate(-15 32 36)"><rect x="14" y="22" width="11" height="34" rx="4" fill="#c8241a"/><rect x="26" y="20" width="11" height="36" rx="4" fill="#e0331f"/><rect x="38" y="22" width="11" height="34" rx="4" fill="#b81f15"/><rect x="12" y="38" width="39" height="6" fill="#2a1a0e"/><path d="M31 20 C 33 8, 44 10, 46 2" stroke="#2a1a0e" stroke-width="2.5" fill="none"/></g><circle cx="47" cy="4" r="5" fill="#ffd27a"/><circle cx="47" cy="4" r="2" fill="#fff"/></svg>`;
+
+// ---------------------------------------------------------------- progress + achievements (per player, in this browser)
+type Prog = { runs: number; best: number; streak: number; bestStreak: number; ach: string[] };
+const ACH: Record<string, [string, string, string]> = {
+  first: ['⛏', 'First Strike', 'Your first gold, decrypted for your eyes only'],
+  triple: ['💰', 'Triple Strike', 'A 3-tile swing, all gold'],
+  deep: ['🕳', 'Deep Digger', '6 safe tiles in one run'],
+  daredevil: ['🔥', 'Daredevil Survivor', 'Cashed out alive on 1-in-2 odds'],
+  greedy: ['👑', 'Greedy Miner', 'Cashed out at ×5 or more'],
+  near: ['😮‍💨', 'Near Miss', 'Dynamite right next to your gold'],
+  streak3: ['🔗', 'Hot Streak', '3 profitable runs in a row'],
+  audit: ['🔍', 'Auditor', 'Unsealed a field and checked every tile'],
+};
+const progKey = () => `blinddig.prog.${me ?? 'anon'}`;
+const prog = (): Prog => {
+  try {
+    return { runs: 0, best: 0, streak: 0, bestStreak: 0, ach: [], ...JSON.parse(localStorage.getItem(progKey()) ?? '{}') };
+  } catch {
+    return { runs: 0, best: 0, streak: 0, bestStreak: 0, ach: [] };
+  }
+};
+const saveProg = (p: Prog) => {
+  localStorage.setItem(progKey(), JSON.stringify(p));
+  renderMe();
+};
+function toast(icon: string, title: string, sub: string) {
+  const d = document.createElement('div');
+  d.className = 'toast';
+  d.innerHTML = `<span class="ic">${icon}</span><div><b>${title}</b><small>${sub}</small></div>`;
+  $('toasts').appendChild(d);
+  setTimeout(() => d.remove(), 3700);
+}
+function unlock(id: string) {
+  const p = prog();
+  if (p.ach.includes(id)) return;
+  p.ach.push(id);
+  saveProg(p);
+  const [ic, t, s] = ACH[id];
+  toast(ic, `Achievement: ${t}`, s);
+  sfx.achievement();
+}
+function renderMe() {
+  if (!me) return void ($('me-stats').innerHTML = '');
+  const p = prog();
+  $('me-stats').innerHTML = `Runs <b>${p.runs}</b> · Best <b>${p.best ? fmtMult(p.best) : '–'}</b> · Streak <b>${p.streak}</b> · Achievements <b>${p.ach.length}/${Object.keys(ACH).length}</b>`;
+}
+
+// ---------------------------------------------------------------- views
+function showView() {
+  const game = location.hash === '#play';
+  document.body.classList.toggle('view-game', game);
+  window.scrollTo({ top: 0 });
+}
+addEventListener('hashchange', showView);
+
 // ---------------------------------------------------------------- state
 type Run = { id: bigint; risk: number; picks: number; open: boolean; results: Map<number, boolean> };
 let run: Run | undefined;
@@ -160,7 +219,7 @@ function render() {
     if (t.classList.contains('drilling')) return;
     const r = run?.results.get(i);
     t.className = 'tile' + (r === true ? ' gold' : r === false ? ' dyn' : '') + (selected.has(i) ? ' selected' : '');
-    t.textContent = r === true ? '💰' : r === false ? '🧨' : '';
+    t.innerHTML = r === true ? NUGGET : r === false ? DYNAMITE : '';
     t.disabled = busy || !inRun || r !== undefined || !alive();
   });
 
@@ -179,6 +238,15 @@ function render() {
       ladder.appendChild(s);
     }
     const win = (STAKE * bps) / 10_000;
+    const p = 1 / 2 ** (4 - run.risk);
+    const n = selected.size;
+    if (!alive()) $('odds').innerHTML = 'Busted. Reveal the field to see where the dynamite was.';
+    else if (n === 0) $('odds').innerHTML = `Each tile: <b>${Math.round((1 - p) * 100)}%</b> gold, ${Math.round(p * 100)}% dynamite. Select up to 3.`;
+    else {
+      const chance = (1 - p) ** n;
+      const target = multBps(run.risk, picks + n);
+      $('odds').innerHTML = `Chance all ${n} come up gold: <b>${(chance * 100).toFixed(0)}%</b> → ${fmtMult(target)} (${((STAKE * target) / 10_000).toFixed(2)} GOLD)<div class="bar2"><i style="width:${chance * 100}%"></i></div>`;
+    }
     const sw = $<HTMLButtonElement>('swing');
     sw.disabled = busy || selected.size === 0 || !alive();
     sw.textContent = selected.size ? `⛏ Swing ×${selected.size}` : '⛏ Swing';
@@ -254,6 +322,7 @@ async function connect() {
   guest = false;
   $('guest').classList.add('hidden');
   log(`Connected ${addr.slice(0, 6)}…${addr.slice(-4)}`);
+  renderMe();
   setStep('idle', 'Choose your nerve and enter the mine.');
   await refreshBalance();
   await loadRun();
@@ -290,6 +359,7 @@ async function connectGuest() {
   $('guest').classList.add('hidden');
   log(`Guest key ${me.slice(0, 6)}…${me.slice(-4)} (lives in this browser, testnet only)`);
   await ensureGas();
+  renderMe();
   setStep('idle', 'Guest ready. No wallet popups: every swing goes straight to Sepolia.');
   await refreshBalance();
   await loadRun();
@@ -368,6 +438,8 @@ const swing = () =>
         run!.picks++;
         if (safe) {
           sfx.gold(safeCount());
+          if (safeCount() === 1) unlock('first');
+          if (safeCount() >= 6) unlock('deep');
           fx.coins(tiles[t]);
           const m = $('mult');
           m.classList.remove('jump');
@@ -382,6 +454,7 @@ const swing = () =>
         }
         render();
       }
+      if (res.length === 3 && res.every((x) => x.safe)) unlock('triple');
       if (alive()) {
         const win = (STAKE * multBps(run!.risk, run!.picks)) / 10_000;
         setStep('idle', `Alive at ${fmtMult(multBps(run!.risk, run!.picks))}. Cash out ${win.toFixed(2)} GOLD, or dig deeper?`);
@@ -423,7 +496,7 @@ const cashOut = () =>
       const dyn = ((bits >> t) & 1) === 1;
       el.className = 'tile ' + (dyn ? 'ghost-dyn' : 'ghost-safe');
       el.style.animationDelay = `${t * 30}ms`;
-      el.textContent = dyn ? '🧨' : '';
+      el.innerHTML = dyn ? DYNAMITE : '';
       el.disabled = true;
       const adj = [t - 5, t + 5, t % 5 ? t - 1 : -1, t % 5 < 4 ? t + 1 : -1].filter((n) => n >= 0 && n < TILES);
       if (dyn && adj.some((n) => r.results.get(n) === true)) {
@@ -433,6 +506,24 @@ const cashOut = () =>
     });
     const total = [...Array(TILES).keys()].filter((t) => (bits >> t) & 1).length;
     lastEnded = { id: r.id, alive: wasAlive, win };
+    {
+      const pg = prog();
+      const bps = multBps(r.risk, r.picks);
+      pg.runs++;
+      const profit = wasAlive && bps > 10_000;
+      pg.streak = profit ? pg.streak + 1 : 0;
+      pg.bestStreak = Math.max(pg.bestStreak, pg.streak);
+      if (wasAlive && bps > pg.best) {
+        if (pg.best) toast('🏅', 'New personal best', `${fmtMult(bps)} beats ${fmtMult(pg.best)}`);
+        pg.best = bps;
+      }
+      saveProg(pg);
+      if (wasAlive && r.risk === 3 && r.picks > 0) unlock('daredevil');
+      if (wasAlive && bps >= 50_000) unlock('greedy');
+      if (near) unlock('near');
+      if (pg.streak >= 3) unlock('streak3');
+      unlock('audit');
+    }
     await refreshBalance(wasAlive);
     setStep('idle', `Field unsealed: ${total} dynamite. Audit ${ok}/${r.results.size} ✓`);
     overlay(
@@ -491,6 +582,16 @@ async function loadStats() {
     const [started, dug, ended, bragged] = await Promise.all([q('RunStarted'), q('TilesDug'), q('RunEnded'), q('Bragged')]);
     const tilesDug = dug.reduce((n, l) => n + (l.args.tiles?.length ?? 0), 0);
     const players = new Set(started.map((l) => l.args.player)).size;
+    const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+    const feed = [
+      ...started.map((l) => ({ b: l.blockNumber, i: l.logIndex, t: `⛏ <b>${short(l.args.player)}</b> entered the mine as ${RISK_NAMES[Number(l.args.risk)]}` })),
+      ...dug.map((l) => ({ b: l.blockNumber, i: l.logIndex, t: `🪨 <b>${short(l.args.player)}</b> swung at ${l.args.tiles.length} tile${l.args.tiles.length > 1 ? 's' : ''}. Result: 🔒 private` })),
+      ...ended.map((l) => ({ b: l.blockNumber, i: l.logIndex, t: `🔓 <b>${short(l.args.player)}</b> left after ${l.args.picks} tile${Number(l.args.picks) === 1 ? "" : "s"}. Field unsealed for audit, winnings 🔒 private` })),
+      ...bragged.map((l) => ({ b: l.blockNumber, i: l.logIndex, t: `🏆 <b>${short(l.args.player)}</b> bragged a win to the Hall of Fame` })),
+    ]
+      .sort((a, b) => Number(b.b - a.b) || b.i - a.i)
+      .slice(0, 14);
+    if (feed.length) $('ticker').innerHTML = feed.map((f) => `<span>${f.t}</span>`).join('');
     $('hero-stats').innerHTML =
       `<span><b>${started.length}</b>runs</span><span><b>${tilesDug}</b>tiles dug in secret</span><span><b>${ended.length}</b>fields unsealed &amp; audited</span><span><b>${players}</b>miners</span>`;
     $('stats').innerHTML =
@@ -536,11 +637,26 @@ async function auditRun() {
 // ---------------------------------------------------------------- boot
 $('audit-go').onclick = () => void auditRun();
 const playNow = () => {
-  $('play').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  location.hash = '#play';
+  sfx.startAmbience();
   if (!me) void connectGuest().catch((e) => (log(e.message, { err: true }), setStep('idle', e.message)));
 };
 $('hero-play').onclick = playNow;
 $('final-play').onclick = playNow;
+$('mid-play').onclick = playNow;
+$('to-landing').onclick = (e) => {
+  e.preventDefault();
+  location.hash = '';
+};
+showView();
+// Lantern: the light follows your cursor over the dark mine.
+const mineEl = $('mine');
+mineEl.addEventListener('pointermove', (e) => {
+  const r = mineEl.getBoundingClientRect();
+  mineEl.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  mineEl.style.setProperty('--my', `${e.clientY - r.top}px`);
+});
+mineEl.addEventListener('pointerleave', () => (mineEl.style.setProperty('--mx', '50%'), mineEl.style.setProperty('--my', '45%')));
 $('sound').textContent = sfx.isMuted() ? '🔇' : '🔊';
 void loadStats();
 setInterval(() => void loadStats(), 30000);
@@ -551,8 +667,8 @@ document.querySelectorAll<HTMLButtonElement>('.risk').forEach((b) => {
     sfx.click();
   };
 });
-$('connect').onclick = () => void connect().catch((e) => log(e.message, { err: true }));
-$('guest').onclick = () => void connectGuest().catch((e) => (log(e.message, { err: true }), setStep('idle', e.message)));
+$('connect').onclick = () => void ((location.hash = '#play'), connect()).catch((e) => log(e.message, { err: true }));
+$('guest').onclick = () => void ((location.hash = '#play'), sfx.startAmbience(), connectGuest()).catch((e) => (log(e.message, { err: true }), setStep('idle', e.message)));
 if (localStorage.getItem(GUEST_KEY)) void connectGuest().catch((e) => log(e.message, { err: true }));
 $('starter').onclick = () => void claimStarter();
 $('start').onclick = () => void (me ? startRun() : connectGuest().catch((e) => log(e.message, { err: true })));
@@ -560,6 +676,7 @@ $('swing').onclick = () => void swing();
 $('cashout').onclick = () => void cashOut();
 $('sound').onclick = () => {
   sfx.setMuted(!sfx.isMuted());
+  if (!sfx.isMuted()) sfx.startAmbience();
   $('sound').textContent = sfx.isMuted() ? '🔇' : '🔊';
 };
 const link = $<HTMLAnchorElement>('contract-link');
