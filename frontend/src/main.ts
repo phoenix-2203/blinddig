@@ -1,3 +1,10 @@
+import '@fontsource/cinzel/600.css';
+import '@fontsource/cinzel/700.css';
+import '@fontsource/cinzel/900.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/800.css';
+import '@fontsource/jetbrains-mono/500.css';
 import './style.css';
 import { createPublicClient, createWalletClient, custom, http, parseEther, type Address, type Hex, type WalletClient } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';

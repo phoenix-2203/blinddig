@@ -6,9 +6,6 @@
     <title>BlindDig: Gold Rush · push your luck on an encrypted mine</title>
     <meta name="description" content="Push-your-luck mining on Zama FHEVM. Nobody knows where the dynamite is, not even the house." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛏️</text></svg>" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div class="scene" aria-hidden="true">
@@ -23,7 +20,7 @@
 
     <header>
       <div class="brand">
-        <h1>BlindDig <span>Gold Rush</span></h1>
+        <h1><span class="wm">BlindDig</span><span class="sub">Gold Rush</span></h1>
         <p class="tag">Nobody knows where the dynamite is. Not you. Not us. Not the house.</p>
       </div>
       <div class="hud">
@@ -39,7 +36,7 @@
     <div id="landing">
     <section class="hero">
       <div class="hero-copy">
-        <p class="kicker">Zama FHEVM · Sepolia · Confidential Gaming</p>
+        <p class="kicker"><i class="orn"></i>Zama FHEVM · Sepolia · Confidential Gaming</p>
         <h2 class="hero-title">Strike gold.<br/>Dodge the dynamite<br/><span>nobody can see.</span></h2>
         <p class="hero-sub">A push-your-luck mine where the field is encrypted on-chain before your first swing. Not you, not the house, not the developer knows where the dynamite is. Every safe tile raises your multiplier. Cash out, or dig deeper?</p>
         <div class="hero-cta">
@@ -65,7 +62,7 @@
         <rect x="110" y="128" width="300" height="34" rx="5" fill="url(#wood)"/>
         <g stroke="#3d2614" stroke-width="2" opacity=".6"><path d="M140 170 v200 M150 180 v170 M374 170 v200 M384 190 v150 M130 140 h270 M150 150 h230"/></g>
         <rect x="205" y="133" width="110" height="24" rx="3" fill="#2a1a0e"/>
-        <text x="260" y="150" text-anchor="middle" font-family="Rye, serif" font-size="15" fill="#ffcc33">BLIND DIG</text>
+        <text x="260" y="150" text-anchor="middle" font-family="Cinzel, serif" font-weight="900" font-size="15" fill="#ffcc33">BLIND DIG</text>
         <line x1="260" y1="162" x2="260" y2="186" stroke="#2a1a0e" stroke-width="2"/>
         <g class="lamp-body"><rect x="250" y="186" width="20" height="26" rx="4" fill="#3d2614"/><rect x="253" y="190" width="14" height="18" rx="3" fill="#ffd27a"/></g>
         <g stroke="#5c4a3a" stroke-width="5"><line x1="230" y1="380" x2="120" y2="430"/><line x1="290" y1="380" x2="400" y2="430"/></g>
@@ -152,13 +149,13 @@
         </div>
 
         <div class="card">
-          <h2>🔍 Audit any run</h2>
+          <h2>Audit any run</h2>
           <div class="audit-form"><input id="audit-id" type="number" min="0" placeholder="Run #" value="1" /><button id="audit-go" class="ghost">Unseal &amp; check</button></div>
           <div id="audit-out" class="audit-out">Every finished run's field is public. Pick a run and check it yourself.</div>
         </div>
 
         <div class="card">
-          <h2>🏆 Hall of Fame <small>· opt-in brags</small></h2>
+          <h2>Hall of Fame <small>· opt-in brags</small></h2>
           <ol id="fame"><li class="muted">No brags yet. Be the first.</li></ol>
         </div>
 
