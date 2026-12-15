@@ -37,7 +37,7 @@ void describe('BlindDig', async function () {
     await game.write.dig([enc.handles[0], enc.handles[1], enc.inputProof], { value: FEE, account: who.account });
     const d = await game.read.getDig([id]);
     const hint = await fhevm.helpers.decryptUint8({ euint8: d[6], contractAddress: game.address, userAddress: who.account.address });
-    return { id, hint: Number(hint) };
+    return { id, hint };
   }
 
   // Coarse lattice then local search: finds the treasure with at most ~50 digs.
@@ -85,7 +85,7 @@ void describe('BlindDig', async function () {
     );
     // Alice can read back her own encrypted coordinates.
     const x = await fhevm.helpers.decryptUint8({ euint8: d[4], contractAddress: game.address, userAddress: alice.account.address });
-    assert.equal(Number(x), 7);
+    assert.equal(x, 7);
   });
 
   void it('hints are consistent with the revealed treasure after a win (full round audit)', async function () {
@@ -116,8 +116,8 @@ void describe('BlindDig', async function () {
 
     // The finished round's treasure is now publicly decryptable and matches the winning dig.
     const [hx, hy] = await game.read.treasureOf([1n]);
-    const tx = Number(await fhevm.helpers.decryptPublicUint8({ euint8: hx }));
-    const ty = Number(await fhevm.helpers.decryptPublicUint8({ euint8: hy }));
+    const tx = await fhevm.helpers.decryptPublicUint8({ euint8: hx });
+    const ty = await fhevm.helpers.decryptPublicUint8({ euint8: hy });
     assert.equal(tx, found.x);
     assert.equal(ty, found.y);
 
@@ -125,12 +125,12 @@ void describe('BlindDig', async function () {
     const ids = await game.read.digsOf([alice.account.address]);
     for (const id of ids) {
       const g = await game.read.getDig([id]);
-      const gx = Number(await fhevm.helpers.decryptUint8({ euint8: g[4], contractAddress: game.address, userAddress: alice.account.address }));
-      const gy = Number(await fhevm.helpers.decryptUint8({ euint8: g[5], contractAddress: game.address, userAddress: alice.account.address }));
-      const h = Number(await fhevm.helpers.decryptUint8({ euint8: g[6], contractAddress: game.address, userAddress: alice.account.address }));
+      const gx = await fhevm.helpers.decryptUint8({ euint8: g[4], contractAddress: game.address, userAddress: alice.account.address });
+      const gy = await fhevm.helpers.decryptUint8({ euint8: g[5], contractAddress: game.address, userAddress: alice.account.address });
+      const h = await fhevm.helpers.decryptUint8({ euint8: g[6], contractAddress: game.address, userAddress: alice.account.address });
       const dist = Math.abs(gx - tx) + Math.abs(gy - ty);
       const expected = dist === 0 ? 0 : dist <= 2 ? 1 : dist <= 5 ? 2 : 3;
-      assert.equal(h, expected, `dig ${id} at (${gx},${gy})`);
+      assert.equal(h, expected, `dig ${String(id)} at (${String(gx)},${String(gy)})`);
     }
 
     // A round-1 dig cannot be claimed again in round 2.
