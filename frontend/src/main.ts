@@ -726,6 +726,13 @@ $('to-landing').onclick = (e) => {
   location.hash = '';
 };
 showView();
+const toLb = (e: Event) => {
+  e.preventDefault();
+  location.hash = '#play';
+  setTimeout(() => $('leaderboard').scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+};
+$('to-lb').onclick = toLb;
+$('hero-lb').onclick = toLb;
 // Lantern: the light follows your cursor over the dark mine.
 fx.ambientMotes();
 // Parallax: the cave walls drift against the cursor.

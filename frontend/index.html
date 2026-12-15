@@ -42,6 +42,7 @@
         <div class="hero-cta">
           <button id="hero-play" class="big gold">⛏ Play now · no wallet needed</button>
           <a class="ghost-link" href="#fair">How it's fair →</a>
+          <a class="ghost-link" href="#play" id="hero-lb">Leaderboard →</a>
         </div>
         <div class="proof" id="hero-stats"><span>Reading the mine's history from Sepolia…</span></div>
       </div>
@@ -91,7 +92,7 @@
     <div id="game">
     <div class="ticker"><div class="ticker-track" id="ticker">⛏ Reading the mine's live activity from Sepolia…</div></div>
     <div class="challenge hidden" id="challenge"></div>
-    <div class="game-nav"><a href="#" id="to-landing">← How it works</a><span id="me-stats"></span></div>
+    <div class="game-nav"><span><a href="#" id="to-landing">← How it works</a> &nbsp;·&nbsp; <a href="#" id="to-lb">Leaderboard</a></span><span id="me-stats"></span></div>
     <main id="play">
       <section class="stage">
         <div class="frame"><div class="plaque"><span id="depth">Depth 0</span></div><i class="bolt b1"></i><i class="bolt b2"></i><i class="bolt b3"></i><i class="bolt b4"></i>
@@ -139,6 +140,12 @@
           <p class="hint">Select up to 3 tiles per swing. More tiles per swing means fewer waits and more risk.</p>
         </div>
 
+        <div class="card" id="leaderboard">
+          <h2>Leaderboard <small>· opt-in</small></h2>
+          <p class="lb-note">Balances are encrypted, so nobody can rank them, including us. The board counts only the wins miners chose to reveal with <b>Brag</b>.</p>
+          <table class="lb"><thead><tr><th>#</th><th>Miner</th><th>Gold won</th><th>Wins</th><th>Best</th></tr></thead><tbody id="fame"><tr><td colspan="5" class="muted">No brags yet. Be the first.</td></tr></tbody></table>
+        </div>
+
         <div class="card">
           <h2>Why you can trust a mine you can't see</h2>
           <ul class="why">
@@ -155,11 +162,7 @@
           <div id="audit-out" class="audit-out">Every finished run's field is public. Pick a run and check it yourself.</div>
         </div>
 
-        <div class="card">
-          <h2>Leaderboard <small>· opt-in</small></h2>
-          <p class="lb-note">Balances are encrypted, so nobody can rank them, including us. The board counts only the wins miners chose to reveal with <b>Brag</b>.</p>
-          <table class="lb"><thead><tr><th>#</th><th>Miner</th><th>Gold won</th><th>Wins</th><th>Best</th></tr></thead><tbody id="fame"><tr><td colspan="5" class="muted">No brags yet. Be the first.</td></tr></tbody></table>
-        </div>
+
 
         <div class="card log-card">
           <h2>Mine log</h2>
