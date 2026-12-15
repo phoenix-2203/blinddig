@@ -12,7 +12,9 @@ import { sepolia as viemSepolia } from 'viem/chains';
 import { createFhevmClient, setFhevmRuntimeConfig } from '@fhevm/sdk/viem';
 import { sepolia } from '@fhevm/sdk/chains';
 
-const artifact = JSON.parse(readFileSync(new URL('../artifacts/contracts/BlindDig.sol/BlindDig.json', import.meta.url)));
+const artifact = JSON.parse(
+  readFileSync(new URL('../artifacts/contracts/BlindDig.sol/BlindDig.json', import.meta.url)),
+);
 const { abi } = artifact;
 const RPC = process.env.RPC_URL ?? 'https://ethereum-sepolia-rpc.publicnode.com';
 const account = privateKeyToAccount(process.env.PRIVATE_KEY);
@@ -26,7 +28,13 @@ const t0 = Date.now();
 const log = (...a) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0).padStart(4)}s]`, ...a);
 const retry = async (label, fn, tries = 20, ms = 5000) => {
   for (let i = 1; ; i++) {
-    try { return await fn(); } catch (e) { if (i >= tries) throw e; log(`${label} not ready yet (${i}), retrying…`); await new Promise((r) => setTimeout(r, ms)); }
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= tries) throw e;
+      log(`${label} not ready yet (${i}), retrying…`);
+      await new Promise((r) => setTimeout(r, ms));
+    }
   }
 };
 
@@ -49,10 +57,17 @@ const write = async (functionName, args, value) => {
 
 const transportKeyPair = await fhevm.generateTransportKeyPair();
 const signedPermit = await fhevm.signLegacyDecryptionPermit({
-  contractAddresses: [address], startTimestamp: Math.floor(Date.now() / 1000) - 60, durationSeconds: 86400,
-  signerAddress: account.address, signer: account, transportKeyPair,
+  contractAddresses: [address],
+  startTimestamp: Math.floor(Date.now() / 1000) - 60,
+  durationSeconds: 86400,
+  signerAddress: account.address,
+  signer: account,
+  transportKeyPair,
 });
-const userDecrypt = (handles) => retry('user decrypt', () => fhevm.decryptValues({ encryptedValues: handles, contractAddress: address, transportKeyPair, signedPermit }));
+const userDecrypt = (handles) =>
+  retry('user decrypt', () =>
+    fhevm.decryptValues({ encryptedValues: handles, contractAddress: address, transportKeyPair, signedPermit }),
+  );
 
 const fee = await read('digFee');
 const round = await read('round');
@@ -66,16 +81,28 @@ const dug = [];
 let found;
 while (!found) {
   // Pick the cell whose hint splits the candidates most evenly (smallest worst-case bucket).
-  let best, bestScore = Infinity;
-  for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) {
-    if (dug.some((d) => d.x === x && d.y === y)) continue;
-    const counts = [0, 0, 0, 0];
-    for (const [cx, cy] of cands) counts[bucket(Math.abs(cx - x) + Math.abs(cy - y))]++;
-    const score = Math.max(...counts) - (cands.some(([cx, cy]) => cx === x && cy === y) ? 0.5 : 0);
-    if (score < bestScore) { bestScore = score; best = [x, y]; }
-  }
+  let best,
+    bestScore = Infinity;
+  for (let x = 0; x < 16; x++)
+    for (let y = 0; y < 16; y++) {
+      if (dug.some((d) => d.x === x && d.y === y)) continue;
+      const counts = [0, 0, 0, 0];
+      for (const [cx, cy] of cands) counts[bucket(Math.abs(cx - x) + Math.abs(cy - y))]++;
+      const score = Math.max(...counts) - (cands.some(([cx, cy]) => cx === x && cy === y) ? 0.5 : 0);
+      if (score < bestScore) {
+        bestScore = score;
+        best = [x, y];
+      }
+    }
   const [x, y] = best;
-  const enc = await fhevm.encryptValues({ values: [{ type: 'euint8', value: x }, { type: 'euint8', value: y }], contractAddress: address, userAddress: account.address });
+  const enc = await fhevm.encryptValues({
+    values: [
+      { type: 'euint8', value: x },
+      { type: 'euint8', value: y },
+    ],
+    contractAddress: address,
+    userAddress: account.address,
+  });
   const rcpt = await write('dig', [enc.encryptedValues[0], enc.encryptedValues[1], enc.inputProof], fee);
   const [ev] = parseEventLogs({ abi, logs: rcpt.logs, eventName: 'Dug' });
   const id = ev.args.digId;
@@ -89,19 +116,34 @@ while (!found) {
 
 log('Pot', formatEther(await read('pot')), 'ETH. Claiming dig', found.id);
 await write('claim', [found.id]);
-const res = await retry('public decrypt', () => fhevm.decryptPublicValuesWithSignatures({ encryptedValues: [found.hit] }));
+const res = await retry('public decrypt', () =>
+  fhevm.decryptPublicValuesWithSignatures({ encryptedValues: [found.hit] }),
+);
 log('KMS public decryption: hit =', res.clearValues[0].value);
 const before = await publicClient.getBalance({ address: account.address });
-const fin = await write('finalize', [found.id, res.checkSignaturesArgs.abiEncodedCleartexts, res.checkSignaturesArgs.decryptionProof]);
+const fin = await write('finalize', [
+  found.id,
+  res.checkSignaturesArgs.abiEncodedCleartexts,
+  res.checkSignaturesArgs.decryptionProof,
+]);
 const [won] = parseEventLogs({ abi, logs: fin.logs, eventName: 'RoundWon' });
 log('RoundWon: round', won.args.round, 'prize', formatEther(won.args.prize), 'winner', won.args.winner);
 
 const [hx, hy] = await read('treasureOf', [round]);
 const tv = await retry('treasure reveal', () => fhevm.decryptPublicValues({ encryptedValues: [hx, hy] }));
-const tx = Number(tv[0].value), ty = Number(tv[1].value);
+const tx = Number(tv[0].value),
+  ty = Number(tv[1].value);
 log(`Treasure of round ${round} publicly revealed at (${tx},${ty})`);
 let ok = 0;
 for (const d of dug) if (bucket(Math.abs(d.x - tx) + Math.abs(d.y - ty)) === d.hint) ok++;
 log(`Audit: ${ok}/${dug.length} private hints match the revealed treasure`);
 log('New round:', await read('round'), '· contract', address);
-console.log(JSON.stringify({ address, digs: dug.length, treasure: [tx, ty], audit: `${ok}/${dug.length}`, balanceDelta: String((await publicClient.getBalance({ address: account.address })) - before) }));
+console.log(
+  JSON.stringify({
+    address,
+    digs: dug.length,
+    treasure: [tx, ty],
+    audit: `${ok}/${dug.length}`,
+    balanceDelta: String((await publicClient.getBalance({ address: account.address })) - before),
+  }),
+);

@@ -9,14 +9,19 @@ for (let t = 0; t < N; t++) {
   for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) c.push([x, y]);
   const dug = [];
   for (;;) {
-    let best, bs = Infinity;
-    for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) {
-      if (dug.some((d) => d[0] === x && d[1] === y)) continue;
-      const k = [0, 0, 0, 0];
-      for (const [a, b] of c) k[bucket(Math.abs(a - x) + Math.abs(b - y))]++;
-      const s = Math.max(...k) - (c.some(([a, b]) => a === x && b === y) ? 0.5 : 0);
-      if (s < bs) { bs = s; best = [x, y]; }
-    }
+    let best,
+      bs = Infinity;
+    for (let x = 0; x < 16; x++)
+      for (let y = 0; y < 16; y++) {
+        if (dug.some((d) => d[0] === x && d[1] === y)) continue;
+        const k = [0, 0, 0, 0];
+        for (const [a, b] of c) k[bucket(Math.abs(a - x) + Math.abs(b - y))]++;
+        const s = Math.max(...k) - (c.some(([a, b]) => a === x && b === y) ? 0.5 : 0);
+        if (s < bs) {
+          bs = s;
+          best = [x, y];
+        }
+      }
     dug.push(best);
     const h = bucket(Math.abs(T[0] - best[0]) + Math.abs(T[1] - best[1]));
     c = c.filter(([a, b]) => bucket(Math.abs(a - best[0]) + Math.abs(b - best[1])) === h);
